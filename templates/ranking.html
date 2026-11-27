@@ -1,0 +1,21 @@
+{% extends "layout/basic.html" %}
+
+{% block content %}
+{# 旧排行榜已被自研插件 rank 的 /rank 取代（见 installed-plugins.md 第 31 节）。
+   这个模板是兜底：万一原型替换没生效，就在这里把用户送去新页面。 #}
+<div class="row">
+  <div class="medium-12 columns">
+    <div class="section">
+      <div class="section__body" style="text-align:center;padding:48px 20px;">
+        <div style="font-size:42px;">🏆</div>
+        <div style="font-size:19px;font-weight:700;margin:12px 0 6px;">排行榜换新了</div>
+        <div style="color:#8a8f98;font-size:13.5px;margin-bottom:20px;">
+          现在有日榜 / 周榜 / 月榜 / 总榜，还有硬币榜与宠物战力榜。
+        </div>
+        <a class="button rounded" href="{{ url('rank_main') }}">前往新版排行榜</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script>location.replace({{ url('rank_main') | json | safe }});</script>
+{% endblock %}

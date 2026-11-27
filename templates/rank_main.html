@@ -1,0 +1,272 @@
+{% extends "layout/basic.html" %}
+
+{% block content %}
+<style>
+  .rk {
+    --rk-main: #4D6BFE;
+    --rk-gold: #F5A623;
+    --rk-silver: #9AA5B1;
+    --rk-bronze: #C6803B;
+    padding: 2px 0 8px;
+  }
+  .rk-hero {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+  }
+  .rk-hero__title { font-size: 19px; font-weight: 700; color: #1f2430; }
+  .rk-hero__sub { font-size: 12.5px; color: #8a8f98; margin-top: 3px; }
+  .rk-hero__total { font-size: 12.5px; color: #8a8f98; }
+
+  .rk-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .rk-tab {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 8px 14px; border-radius: 10px; text-decoration: none;
+    border: 1px solid #e6e8ee; background: #fff; color: #454b57;
+    font-size: 13.5px; font-weight: 600; line-height: 1.25;
+    transition: all .15s ease;
+  }
+  .rk-tab:hover { border-color: var(--rk-main); color: var(--rk-main); }
+  .rk-tab__hint { font-size: 11px; font-weight: 400; color: #a2a7b0; }
+  .rk-tab.is-on {
+    background: var(--rk-main); border-color: var(--rk-main); color: #fff;
+    box-shadow: 0 4px 14px rgba(77, 107, 254, .25);
+  }
+  .rk-tab.is-on .rk-tab__hint { color: rgba(255, 255, 255, .8); }
+
+  .rk-periods { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+  .rk-period {
+    padding: 5px 13px; border-radius: 999px; text-decoration: none;
+    border: 1px solid #e6e8ee; background: #fff; color: #666; font-size: 12.5px;
+  }
+  .rk-period:hover { border-color: var(--rk-main); color: var(--rk-main); }
+  .rk-period.is-on { background: #eef1ff; border-color: #c7d0ff; color: var(--rk-main); font-weight: 600; }
+  .rk-period__brief { margin-left: 6px; font-size: 12px; color: #a2a7b0; }
+
+  .rk-me {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; margin-bottom: 12px; border-radius: 10px;
+    background: #eef1ff; border: 1px solid #d6ddfe; font-size: 13px; color: #3b4252;
+  }
+  .rk-me b { color: var(--rk-main); font-size: 15px; }
+
+  .rk-card { border: 1px solid #eceef3; border-radius: 12px; overflow: hidden; background: #fff; }
+  .rk-table { width: 100%; border-collapse: collapse; }
+  .rk-table th {
+    text-align: left; font-size: 12px; font-weight: 600; color: #8a8f98;
+    padding: 11px 14px; background: #fafbfd; border-bottom: 1px solid #eceef3;
+    white-space: nowrap;
+  }
+  .rk-table td {
+    padding: 11px 14px; border-bottom: 1px solid #f2f4f8; font-size: 13.5px; color: #2b3140;
+    vertical-align: middle;
+  }
+  .rk-table tr:last-child td { border-bottom: none; }
+  .rk-table tbody tr:hover td { background: #fafbff; }
+  .rk-table tr.is-me td { background: #eef1ff; }
+  .rk-table tr.is-me:hover td { background: #e6ebff; }
+
+  .rk-no { font-weight: 700; font-size: 15px; color: #b6bcc6; width: 64px; }
+  .rk-no--1 { color: var(--rk-gold); }
+  .rk-no--2 { color: var(--rk-silver); }
+  .rk-no--3 { color: var(--rk-bronze); }
+  .rk-medal { font-size: 16px; margin-right: 2px; }
+
+  .rk-val { font-weight: 700; color: #1f2430; }
+  .rk-val--num { font-family: ui-monospace, Consolas, Menlo, monospace; }
+  .rk-bar { height: 4px; border-radius: 3px; background: #eef1f6; margin-top: 5px; overflow: hidden; max-width: 150px; }
+  .rk-bar > i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #4D6BFE, #22c55e); }
+  .rk-sub { font-size: 12px; color: #8a8f98; margin-top: 3px; }
+  .rk-time { font-size: 12px; color: #a2a7b0; white-space: nowrap; }
+  .rk-nothing { padding: 46px 20px; text-align: center; color: #9aa0aa; font-size: 13.5px; }
+  .rk-nothing__icon { font-size: 34px; display: block; margin-bottom: 10px; }
+
+  /* ============ 前三名：居中的领奖台（放大） ============ */
+  .rk-podium {
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 14px;
+    padding: 16px 8px 4px; margin-bottom: 16px;
+  }
+  /* 用 flex 收缩代替换行：窗口变窄时三张卡片一起变窄，始终排成一条居中的队列 */
+  .rk-pod {
+    position: relative; box-sizing: border-box;
+    flex: 1 1 0; min-width: 0; max-width: 196px;
+    padding: 16px 14px 14px;
+    border: 1px solid #eceef3; border-radius: 16px;
+    background: linear-gradient(180deg, #fff, #fafbff);
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(31, 41, 55, .06);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .rk-pod:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(31, 41, 55, .11); }
+  /* 第 1 名整体再大一号，做出领奖台的高低差 */
+  .rk-pod--1 {
+    flex: 1.15 1 0; max-width: 236px;
+    padding: 20px 16px 18px;
+    border-color: #f4dfb0;
+    background: linear-gradient(180deg, #fffdf6, #fff7e4);
+  }
+  .rk-pod--2 { border-color: #e2e7ef; }
+  .rk-pod--3 { border-color: #f0e2d2; }
+  .rk-pod.is-me { box-shadow: inset 0 0 0 2px var(--rk-main), 0 8px 22px rgba(77, 107, 254, .18); }
+
+  .rk-pod__medal { font-size: 28px; line-height: 1; }
+  .rk-pod--1 .rk-pod__medal { font-size: 34px; }
+
+  .rk-pod__name { margin-top: 8px; font-weight: 700; font-size: 15px; line-height: 1.35; }
+  .rk-pod--1 .rk-pod__name { font-size: 17px; }
+  /* 头像单独占一行并放大（render_inline 出来的是 20×20 的小头像，这里盖掉） */
+  .rk-pod__name .user-profile-avatar {
+    display: block; margin: 0 auto 8px;
+    width: 62px; height: 62px; border-radius: 50%;
+    border: 3px solid #fff; background: #eef1f6;
+    box-shadow: 0 3px 12px rgba(31, 41, 55, .14);
+  }
+  .rk-pod--1 .rk-pod__name .user-profile-avatar {
+    width: 78px; height: 78px; border-color: #f6e3b6;
+  }
+  .rk-pod__name .user-profile-name { word-break: break-word; }
+
+  .rk-pod__val {
+    margin-top: 8px; font-size: 21px; font-weight: 800; color: #1f2430;
+    font-variant-numeric: tabular-nums;
+  }
+  .rk-pod--1 .rk-pod__val { font-size: 26px; color: #b57614; }
+  .rk-pod__sub { margin-top: 4px; font-size: 12px; color: #8a8f98; }
+  .rk-pod__rank {
+    display: inline-block; margin-top: 9px; padding: 2px 11px;
+    border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    background: #f2f4f8; color: #7b828e;
+  }
+  .rk-pod--1 .rk-pod__rank { background: #fdf1d6; color: #b57614; }
+
+  /* 窄屏时领奖台改成竖排，别挤成一团 */
+  @media screen and (max-width: 640px) {
+    .rk-podium { flex-direction: column; align-items: center; gap: 10px; }
+    .rk-pod, .rk-pod--1 { flex: 0 0 auto; width: 100%; max-width: 320px; }
+  }
+</style>
+
+<div class="row" data-sticky-parent>
+  <div class="medium-12 columns">
+    <div class="section">
+      <div class="section__body">
+        <div class="rk">
+          <div class="rk-hero">
+            <div>
+              <div class="rk-hero__title">🏆 排行榜</div>
+              <div class="rk-hero__sub">{{ brief }}</div>
+            </div>
+            <div class="rk-hero__total">共 {{ total }} 人有成绩{% if total > rows.length %}，此处显示前 {{ rows.length }} 名{% endif %}</div>
+          </div>
+
+          <div class="rk-tabs">
+            {%- for t in typeTabs -%}
+            <a class="rk-tab{% if t.key == type %} is-on{% endif %}" href="{{ url('rank_main', query={type: t.key, period: period}) }}">
+              {{ t.label }}<span class="rk-tab__hint">{{ t.hint }}</span>
+            </a>
+            {%- endfor -%}
+          </div>
+
+          {% if periods.length %}
+          <div class="rk-periods">
+            {%- for p in periods -%}
+            <a class="rk-period{% if p.key == period %} is-on{% endif %}" href="{{ url('rank_main', query={type: type, period: p.key}) }}">{{ p.label }}</a>
+            {%- endfor -%}
+            <span class="rk-period__brief">{{ brief }}</span>
+          </div>
+          {% endif %}
+
+          {% if not loggedIn %}
+          <div class="rk-me">登录后可以看到自己的名次。</div>
+          {% elif me %}
+          <div class="rk-me">
+            <span>我的名次</span>
+            <b>第 {{ me.rank }} 名</b>
+            <span>· {{ me.valueText }}</span>
+            {% if me.subText %}<span style="color:#8a8f98;">（{{ me.subLabel }} {{ me.subText }}）</span>{% endif %}
+          </div>
+          {% endif %}
+
+          {% if not rows.length %}
+          <div class="rk-card">
+            <div class="rk-nothing">
+              <span class="rk-nothing__icon">🫥</span>
+              {{ emptyText }}
+            </div>
+          </div>
+          {% else %}
+
+          {# 前三名：居中的领奖台（放大）；第 4 名起仍用表格 #}
+          <div class="rk-podium">
+            {%- for row in rows -%}
+            {%- if loop.index <= 3 -%}
+            <div class="rk-pod rk-pod--{{ loop.index }}{% if loggedIn and row.uid == meUid %} is-me{% endif %}">
+              <div class="rk-pod__medal">{%- if loop.index == 1 -%}🥇{%- elif loop.index == 2 -%}🥈{%- else -%}🥉{%- endif -%}</div>
+              <div class="rk-pod__name">{% if row.udoc %}{{ user.render_inline(row.udoc) }}{% else %}#{{ row.uid }}{% endif %}</div>
+              <div class="rk-pod__val">{{ row.valueText }}</div>
+              <div class="rk-pod__sub">{{ row.subLabel }} {{ row.subText }}{% if row.at %} · {{ fmtTime(row.at) }}{% endif %}</div>
+              <div class="rk-pod__rank">第 {{ row.rank }} 名</div>
+            </div>
+            {%- endif -%}
+            {%- endfor -%}
+          </div>
+
+          {% if rows.length > 3 %}
+          <div class="rk-card">
+            <table class="rk-table">
+              <thead>
+                <tr>
+                  <th>名次</th>
+                  <th>用户</th>
+                  {% if type == 'solve' %}
+                  <th>通过题目</th>
+                  <th>AC 提交</th>
+                  <th>最近一次 AC</th>
+                  {% elif type == 'coin' %}
+                  <th>当前硬币</th>
+                  <th>累计获得</th>
+                  {% else %}
+                  <th>战力</th>
+                  <th>代表宠物</th>
+                  {% endif %}
+                </tr>
+              </thead>
+              <tbody>
+                {%- for row in rows -%}
+                {%- if loop.index > 3 -%}
+                <tr{% if loggedIn and row.uid == meUid %} class="is-me"{% endif %}>
+                  <td class="rk-no rk-no--{{ row.rank if row.rank <= 3 else 'x' }}">
+                    {% if row.rank == 1 %}<span class="rk-medal">🥇</span>{% elif row.rank == 2 %}<span class="rk-medal">🥈</span>{% elif row.rank == 3 %}<span class="rk-medal">🥉</span>{% endif %}{{ row.rank }}
+                  </td>
+                  <td>{% if row.udoc %}{{ user.render_inline(row.udoc) }}{% else %}#{{ row.uid }}{% endif %}</td>
+                  {% if type == 'solve' %}
+                  <td>
+                    <div class="rk-val rk-val--num">{{ row.valueText }}</div>
+                    {% if maxValue > 0 %}<div class="rk-bar"><i style="width:{{ (row.value / maxValue * 100) | round(0) }}%"></i></div>{% endif %}
+                  </td>
+                  <td class="rk-sub" style="margin:0;">{{ row.subText }}</td>
+                  <td class="rk-time">{{ fmtTime(row.at) }}</td>
+                  {% elif type == 'coin' %}
+                  <td><div class="rk-val rk-val--num">{{ row.icon }} {{ row.valueText }}</div></td>
+                  <td class="rk-sub" style="margin:0;">{{ row.subText }}</td>
+                  {% else %}
+                  <td>
+                    <div class="rk-val rk-val--num">{{ row.valueText }}</div>
+                    {% if maxValue > 0 %}<div class="rk-bar"><i style="width:{{ (row.value / maxValue * 100) | round(0) }}%"></i></div>{% endif %}
+                  </td>
+                  <td class="rk-sub" style="margin:0;">{{ row.icon }} {{ row.subLabel }}<span style="color:#c3c8d0;"> · {{ row.subText }}</span></td>
+                  {% endif %}
+                </tr>
+                {%- endif -%}
+                {%- endfor -%}
+              </tbody>
+            </table>
+          </div>
+          {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

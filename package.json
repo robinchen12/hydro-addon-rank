@@ -1,0 +1,9 @@
+{
+    "name": "rank",
+    "version": "0.1.1",
+    "description": "新版排行榜：做题榜（日/周/月/总）+ 硬币榜 + 宠物战力榜，替代原来的 /ranking",
+    "main": "index.ts",
+    "author": "Lingma",
+    "license": "AGPL-3.0",
+    "keywords": ["hydrooj", "addon", "ranking", "leaderboard"]
+}
